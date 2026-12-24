@@ -9,79 +9,43 @@
   body { margin: 0; padding: 14px; background: #93c9ac; color: #103b25; }
   .banner {
     background: linear-gradient(180deg, #1b9b4b 0%, #0b6b2f 100%);
-    color: #ffffff;
-    text-align: center;
-    padding: 13px 16px;
-    border-radius: 10px;
-    font-size: 20px;
-    font-weight: 700;
-    box-shadow: 0 3px 0 #07471f, 0 4px 10px rgba(0,0,0,0.18);
-    margin-bottom: 14px;
-    border: 2px solid #0e7a36;
+    color: #ffffff; text-align: center; padding: 13px 16px; border-radius: 10px;
+    font-size: 20px; font-weight: 700; box-shadow: 0 3px 0 #07471f, 0 4px 10px rgba(0,0,0,0.18);
+    margin-bottom: 14px; border: 2px solid #0e7a36;
   }
   .card {
-    background: #dff2e7;
-    padding: 14px;
-    border-radius: 12px;
-    border: 2px solid #14853e;
-    box-shadow: 0 2px 8px rgba(7, 71, 31, 0.14);
-    margin-bottom: 14px;
+    background: #dff2e7; padding: 14px; border-radius: 12px; border: 2px solid #14853e;
+    box-shadow: 0 2px 8px rgba(7, 71, 31, 0.14); margin-bottom: 14px;
   }
   .section-title {
-    margin: 0 0 10px;
-    font-size: 15px;
-    font-weight: 700;
-    color: #0b6b2f;
-    border-bottom: 2px solid #14853e;
-    padding-bottom: 5px;
+    margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #0b6b2f;
+    border-bottom: 2px solid #14853e; padding-bottom: 5px;
   }
   .req-row { display: flex; flex-direction: column; margin-bottom: 10px; }
   .req-row label { font-size: 13px; font-weight: 700; color: #0b6b2f; margin-bottom: 4px; }
-  .req-row input, .req-row select {
-    padding: 10px;
-    border: 2px solid #14853e;
-    border-radius: 6px;
-    font-size: 15px;
-    background: #ffffff;
-    color: #103b25;
-    width: 100%;
+  .req-row input {
+    padding: 10px; border: 2px solid #14853e; border-radius: 6px; font-size: 15px;
+    background: #ffffff; color: #103b25; width: 100%;
   }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .time-wrap { display: flex; gap: 6px; align-items: stretch; }
   .time-wrap input { flex: 1; }
   .ampm { display: flex; border: 2px solid #14853e; border-radius: 6px; overflow: hidden; flex-shrink: 0; }
   .ampm button {
-    border: none;
-    background: #e9f6ee;
-    padding: 0 11px;
-    font-size: 13px;
-    font-weight: 700;
-    color: #0b6b2f;
-    cursor: pointer;
+    border: none; background: #e9f6ee; padding: 0 11px; font-size: 13px;
+    font-weight: 700; color: #0b6b2f; cursor: pointer;
   }
   .ampm button.active { background: #14853e; color: #ffffff; }
   .summary {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    background: #c8ead7;
-    border: 2px solid #14853e;
-    padding: 10px;
-    border-radius: 8px;
-    margin-bottom: 12px;
-    text-align: center;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #c8ead7;
+    border: 2px solid #14853e; padding: 10px; border-radius: 8px; margin-bottom: 12px; text-align: center;
   }
   .summary span { display: block; font-size: 12px; font-weight: 600; color: #0b6b2f; }
   .summary strong { font-size: 16px; color: #07471f; }
   .btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   button.action {
-    padding: 11px;
-    border: 2px solid #0b6b2f;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 2px 0 #07471f;
+    padding: 11px; border: 2px solid #0b6b2f; border-radius: 8px; font-size: 14px;
+    font-weight: 700; cursor: pointer; box-shadow: 0 2px 0 #07471f;
   }
   .btn-add { background: #199447; color: #ffffff; }
   .btn-save { background: #0e7a36; color: #ffffff; }
@@ -94,13 +58,8 @@
   th, td { border: 1px solid #14853e; padding: 7px 6px; text-align: left; white-space: nowrap; }
   th { background: #14853e; color: #ffffff; }
   tr.selected { background: #b7e4ca; }
-  tr:hover { background: #e5f5ec; cursor: pointer; }
   .status-msg { font-size: 12px; font-weight: 700; color: #07471f; margin-top: 8px; min-height: 18px; }
-  @media print {
-    .no-print { display: none !important; }
-    body { background: #ffffff; padding: 0; }
-    .card, .banner { box-shadow: none; }
-  }
+  @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } }
 </style>
 </head>
 <body>
@@ -117,13 +76,13 @@
 
   <div class="req-row">
     <label for="startKm">2. Start Kilometers</label>
-    <input type="number" step="0.1" id="startKm" inputmode="decimal">
+    <input type="number" step="0.1" id="startKm" oninput="updatePreview()" onchange="updatePreview()">
   </div>
 
   <div class="req-row">
     <label for="startTime">3. Start Time (AM / PM)</label>
     <div class="time-wrap">
-      <input type="time" id="startTime">
+      <input type="time" id="startTime" oninput="updatePreview()" onchange="updatePreview()">
       <div class="ampm" id="startAmpm">
         <button type="button" class="active" onclick="setAmpm('start','AM')">AM</button>
         <button type="button" onclick="setAmpm('start','PM')">PM</button>
@@ -133,13 +92,13 @@
 
   <div class="req-row">
     <label for="stopKm">4. Stop Kilometers</label>
-    <input type="number" step="0.1" id="stopKm" inputmode="decimal">
+    <input type="number" step="0.1" id="stopKm" oninput="updatePreview()" onchange="updatePreview()">
   </div>
 
   <div class="req-row">
     <label for="stopTime">5. Stop Time (AM / PM)</label>
     <div class="time-wrap">
-      <input type="time" id="stopTime">
+      <input type="time" id="stopTime" oninput="updatePreview()" onchange="updatePreview()">
       <div class="ampm" id="stopAmpm">
         <button type="button" onclick="setAmpm('stop','AM')">AM</button>
         <button type="button" class="active" onclick="setAmpm('stop','PM')">PM</button>
@@ -154,12 +113,12 @@
 
   <div class="req-row">
     <label for="earnings">8. Total Earnings (CAD $)</label>
-    <input type="number" step="0.01" id="earnings" inputmode="decimal">
+    <input type="number" step="0.01" id="earnings" oninput="updatePreview()" onchange="updatePreview()">
   </div>
 
   <div class="summary">
     <div><span>Earned Dollars / Hour</span><strong id="calcDollarsPerHr">$0.00/hr</strong></div>
-    <div><span>Cents / Kilometre</span><strong id="calcCentsPerKm">0.0 ¢/km</strong></div>
+    <div><span>Cents / Kilometre</span><strong id="calcCentsPerKm">0.0 c/km</strong></div>
   </div>
 
   <div class="btns">
@@ -175,34 +134,15 @@
 
 <div class="card no-print">
   <div class="section-title">Gas Fill-Up Log</div>
-
   <div class="grid-2">
-    <div class="req-row">
-      <label for="gasKm">Gas Filled at Kilometers</label>
-      <input type="number" step="0.1" id="gasKm" inputmode="decimal">
-    </div>
-    <div class="req-row">
-      <label for="gasDate">Gas Fill Date</label>
-      <input type="date" id="gasDate">
-    </div>
+    <div class="req-row"><label for="gasKm">Gas Filled at Kilometers</label><input type="number" step="0.1" id="gasKm"></div>
+    <div class="req-row"><label for="gasDate">Gas Fill Date</label><input type="date" id="gasDate"></div>
   </div>
-
   <div class="grid-2">
-    <div class="req-row">
-      <label for="gasLiters">Liters</label>
-      <input type="number" step="0.01" id="gasLiters" inputmode="decimal">
-    </div>
-    <div class="req-row">
-      <label for="gasRate">Rate per Liter ($)</label>
-      <input type="number" step="0.001" id="gasRate" inputmode="decimal">
-    </div>
+    <div class="req-row"><label for="gasLiters">Liters</label><input type="number" step="0.01" id="gasLiters" oninput="autoCalcGasDollars()" onchange="autoCalcGasDollars()"></div>
+    <div class="req-row"><label for="gasRate">Rate per Liter ($)</label><input type="number" step="0.001" id="gasRate" oninput="autoCalcGasDollars()" onchange="autoCalcGasDollars()"></div>
   </div>
-
-  <div class="req-row">
-    <label for="gasDollars">Total Dollars ($)</label>
-    <input type="number" step="0.01" id="gasDollars" inputmode="decimal">
-  </div>
-
+  <div class="req-row"><label for="gasDollars">Total Dollars ($)</label><input type="number" step="0.01" id="gasDollars"></div>
   <div class="btns">
     <button type="button" class="action btn-add" onclick="addGas()">Add Gas</button>
     <button type="button" class="action btn-save" onclick="saveGas()">Save Gas</button>
@@ -217,18 +157,7 @@
   <div class="table-wrap">
     <table>
       <thead>
-        <tr>
-          <th>1. Date</th>
-          <th>2. Start KM</th>
-          <th>3. Start Time</th>
-          <th>4. Stop KM</th>
-          <th>5. Stop Time</th>
-          <th>6. Distance</th>
-          <th>7. Hours</th>
-          <th>8. Earnings</th>
-          <th>$/Hr</th>
-          <th>¢/KM</th>
-        </tr>
+        <tr><th>1. Date</th><th>2. Start KM</th><th>3. Start Time</th><th>4. Stop KM</th><th>5. Stop Time</th><th>6. Distance</th><th>7. Hours</th><th>8. Earnings</th><th>$/Hr</th><th>c/KM</th></tr>
       </thead>
       <tbody id="recordsBody"></tbody>
     </table>
@@ -239,358 +168,206 @@
   <div class="section-title">Gas Records (<span id="gasCount">0</span>)</div>
   <div class="table-wrap">
     <table>
-      <thead>
-        <tr>
-          <th>Gas KM</th>
-          <th>Date</th>
-          <th>Liters</th>
-          <th>Rate / L</th>
-          <th>Dollars ($)</th>
-        </tr>
-      </thead>
+      <thead><tr><th>Gas KM</th><th>Date</th><th>Liters</th><th>Rate / L</th><th>Dollars ($)</th></tr></thead>
       <tbody id="gasBody"></tbody>
     </table>
   </div>
 </div>
 
 <script>
-  const memoryStore = {};
-  let storageBlocked = false;
+  window.onerror = function(msg, line) {
+    var el = document.getElementById('jobStatus');
+    if (el) el.textContent = 'Script error (line ' + line + '): ' + msg;
+  };
+
+  var memoryStore = {};
+  var jobs = loadStorageArray('uber_jobs_v4');
+  var gasLogs = loadStorageArray('uber_gas_logs_v4');
+  var selectedJobId = null, editingJobId = null, selectedGasId = null, editingGasId = null;
+  var ampmState = { start: 'AM', stop: 'PM' };
 
   function loadStorageArray(key) {
     try {
-      const raw = window.localStorage.getItem(key);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {
-      storageBlocked = true;
-    }
+      var raw = window.localStorage.getItem(key);
+      if (raw) { var p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+    } catch (e) {}
     return Array.isArray(memoryStore[key]) ? memoryStore[key] : [];
   }
-
   function saveStorageArray(key, data) {
     memoryStore[key] = data;
-    try {
-      window.localStorage.setItem(key, JSON.stringify(data));
-      return true;
-    } catch (e) {
-      storageBlocked = true;
-      return false;
-    }
+    try { window.localStorage.setItem(key, JSON.stringify(data)); return true; } catch (e) { return false; }
   }
-
-  function createUniqueId() {
-    return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8);
-  }
-
-  let jobs = loadStorageArray('uber_jobs_v3');
-  let gasLogs = loadStorageArray('uber_gas_logs_v3');
-  let selectedJobId = null;
-  let editingJobId = null;
-  let selectedGasId = null;
-  let editingGasId = null;
-  let ampmState = { start: 'AM', stop: 'PM' };
-
+  function createUniqueId() { return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8); }
   function setTodayDate(id) {
-    const el = document.getElementById(id);
-    if (!el.value) {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      el.value = `${yyyy}-${mm}-${dd}`;
+    var el = document.getElementById(id);
+    if (el && !el.value) {
+      var d = new Date();
+      el.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
   }
-
-  setTodayDate('jobDate');
-  setTodayDate('gasDate');
-
-  ['startKm','stopKm','startTime','stopTime','earnings'].forEach(id => {
-    const el = document.getElementById(id);
-    el.addEventListener('input', updatePreview);
-    el.addEventListener('change', updatePreview);
-    el.addEventListener('blur', updatePreview);
-  });
-
-  ['gasLiters','gasRate'].forEach(id => {
-    const el = document.getElementById(id);
-    el.addEventListener('input', autoCalcGasDollars);
-    el.addEventListener('change', autoCalcGasDollars);
-    el.addEventListener('blur', autoCalcGasDollars);
-  });
-
   function setAmpm(which, val) {
     ampmState[which] = val;
-    const container = document.getElementById(which + 'Ampm');
-    Array.from(container.children).forEach(btn => {
-      btn.classList.toggle('active', btn.textContent === val);
-    });
+    var btns = document.getElementById(which + 'Ampm').getElementsByTagName('button');
+    for (var i = 0; i < btns.length; i++) btns[i].className = (btns[i].textContent === val) ? 'active' : '';
     updatePreview();
   }
-
-  function parseTimeMinutes(timeVal, ampm) {
-    if (!timeVal || !timeVal.includes(':')) return null;
-    const parts = timeVal.split(':').map(Number);
-    let h = parts[0];
-    const m = parts[1];
-    if (Number.isNaN(h) || Number.isNaN(m) || m < 0 || m > 59) return null;
-
-    // If user entered 24-hour time (>= 13), honor 24-hour directly
-    if (h >= 13 && h <= 23) {
-      return h * 60 + m;
-    }
+  function parseTimeMinutes(val, ampm) {
+    if (!val || val.indexOf(':') === -1) return null;
+    var parts = val.split(':');
+    var h = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
+    if (isNaN(h) || isNaN(m) || m < 0 || m > 59) return null;
+    if (h >= 13 && h <= 23) return h * 60 + m;
     if (h >= 1 && h <= 12) {
       if (ampm === 'PM' && h !== 12) h += 12;
       if (ampm === 'AM' && h === 12) h = 0;
       return h * 60 + m;
     }
-    if (h === 0) {
-      return ampm === 'PM' ? 12 * 60 + m : m;
-    }
+    if (h === 0) return ampm === 'PM' ? 12 * 60 + m : m;
     return null;
   }
-
-  function formatDisplayTime(timeVal, ampm) {
-    if (!timeVal || !timeVal.includes(':')) return '';
-    const parts = timeVal.split(':').map(Number);
-    const h = parts[0];
-    const m = String(parts[1] || 0).padStart(2, '0');
-    if (h >= 13) {
-      return `${h - 12}:${m} PM`;
-    }
-    if (h === 12) {
-      return `12:${m} ${ampm || 'PM'}`;
-    }
-    if (h === 0) {
-      return `12:${m} ${ampm || 'AM'}`;
-    }
-    return `${h}:${m} ${ampm || 'AM'}`;
+  function formatDisplayTime(val, ampm) {
+    if (!val || val.indexOf(':') === -1) return '';
+    var parts = val.split(':');
+    var h = parseInt(parts[0], 10), m = String(parseInt(parts[1], 10) || 0).padStart(2, '0');
+    if (h >= 13) return (h - 12) + ':' + m + ' PM';
+    if (h === 12) return '12:' + m + ' ' + (ampm || 'PM');
+    if (h === 0) return '12:' + m + ' ' + (ampm || 'AM');
+    return h + ':' + m + ' ' + (ampm || 'AM');
   }
-
   function updatePreview() {
-    const sKm = parseFloat(document.getElementById('startKm').value);
-    const eKm = parseFloat(document.getElementById('stopKm').value);
-    const dist = (!Number.isNaN(sKm) && !Number.isNaN(eKm) && eKm >= sKm) ? (eKm - sKm) : 0;
-
-    const sMin = parseTimeMinutes(document.getElementById('startTime').value, ampmState.start);
-    const eMin = parseTimeMinutes(document.getElementById('stopTime').value, ampmState.stop);
-    let hrs = 0;
+    var sKm = parseFloat(document.getElementById('startKm').value);
+    var eKm = parseFloat(document.getElementById('stopKm').value);
+    var dist = (!isNaN(sKm) && !isNaN(eKm) && eKm >= sKm) ? (eKm - sKm) : 0;
+    var sMin = parseTimeMinutes(document.getElementById('startTime').value, ampmState.start);
+    var eMin = parseTimeMinutes(document.getElementById('stopTime').value, ampmState.stop);
+    var hrs = 0;
     if (sMin !== null && eMin !== null) {
-      let diff = eMin - sMin;
+      var diff = eMin - sMin;
       if (diff < 0) diff += 1440;
       hrs = diff / 60;
     }
-
-    const earnings = parseFloat(document.getElementById('earnings').value);
-    const validEarnings = !Number.isNaN(earnings) && earnings > 0 ? earnings : 0;
-    const dollarsPerHr = hrs > 0 ? validEarnings / hrs : 0;
-    const centsPerKm = dist > 0 ? (validEarnings * 100) / dist : 0;
-
+    var earn = parseFloat(document.getElementById('earnings').value);
+    var validEarn = (!isNaN(earn) && earn > 0) ? earn : 0;
+    var dph = hrs > 0 ? validEarn / hrs : 0;
+    var cpk = dist > 0 ? (validEarn * 100) / dist : 0;
     document.getElementById('calcDist').textContent = dist.toFixed(1) + ' km';
     document.getElementById('calcHours').textContent = hrs.toFixed(2) + ' hrs';
-    document.getElementById('calcDollarsPerHr').textContent = '$' + dollarsPerHr.toFixed(2) + '/hr';
-    document.getElementById('calcCentsPerKm').textContent = centsPerKm.toFixed(1) + ' ¢/km';
-
-    return {
-      dist,
-      hrs,
-      dollarsPerHr,
-      centsPerKm,
-      validTime: sMin !== null && eMin !== null
-    };
+    document.getElementById('calcDollarsPerHr').textContent = '$' + dph.toFixed(2) + '/hr';
+    document.getElementById('calcCentsPerKm').textContent = cpk.toFixed(1) + ' c/km';
+    return { dist: dist, hrs: hrs, dph: dph, cpk: cpk, validTime: (sMin !== null && eMin !== null) };
   }
-
-  function clearJobForm() {
-    document.getElementById('jobDate').value = '';
-    setTodayDate('jobDate');
-    document.getElementById('startKm').value = '';
-    document.getElementById('startTime').value = '';
-    document.getElementById('stopKm').value = '';
-    document.getElementById('stopTime').value = '';
-    document.getElementById('earnings').value = '';
-    setAmpm('start', 'AM');
-    setAmpm('stop', 'PM');
-    editingJobId = null;
-    updatePreview();
-  }
-
   function addJob() {
-    clearJobForm();
-    selectedJobId = null;
-    renderJobs();
-    document.getElementById('jobStatus').textContent = 'Ready for new job entry.';
+    document.getElementById('jobDate').value = ''; setTodayDate('jobDate');
+    document.getElementById('startKm').value = ''; document.getElementById('startTime').value = '';
+    document.getElementById('stopKm').value = ''; document.getElementById('stopTime').value = '';
+    document.getElementById('earnings').value = ''; editingJobId = null; selectedJobId = null;
+    setAmpm('start', 'AM'); setAmpm('stop', 'PM'); renderJobs();
+    document.getElementById('jobStatus').textContent = 'Ready for new job.';
   }
-
   function saveJob() {
-    const date = document.getElementById('jobDate').value;
-    const startKm = parseFloat(document.getElementById('startKm').value);
-    const startTime = document.getElementById('startTime').value;
-    const stopKm = parseFloat(document.getElementById('stopKm').value);
-    const stopTime = document.getElementById('stopTime').value;
-    const earnings = parseFloat(document.getElementById('earnings').value) || 0;
-    const { dist, hrs, dollarsPerHr, centsPerKm, validTime } = updatePreview();
-
-    if (Number.isNaN(startKm) || Number.isNaN(stopKm) || !validTime) {
-      document.getElementById('jobStatus').textContent = 'Please fill Start/Stop KM and Start/Stop Time.';
-      return;
+    var calc = updatePreview();
+    var sKm = parseFloat(document.getElementById('startKm').value);
+    var eKm = parseFloat(document.getElementById('stopKm').value);
+    if (isNaN(sKm) || isNaN(eKm) || !calc.validTime) {
+      document.getElementById('jobStatus').textContent = 'Enter Start/Stop KM and Start/Stop Time.'; return;
     }
-
-    const record = {
+    var rec = {
       id: editingJobId || createUniqueId(),
-      date,
-      startKm,
-      startTime,
-      startAmpm: ampmState.start,
-      stopKm,
-      stopTime,
-      stopAmpm: ampmState.stop,
-      dist: dist.toFixed(1),
-      hrs: hrs.toFixed(2),
-      earnings: earnings.toFixed(2),
-      dollarsPerHr: dollarsPerHr.toFixed(2),
-      centsPerKm: centsPerKm.toFixed(1)
+      date: document.getElementById('jobDate').value,
+      startKm: sKm, startTime: document.getElementById('startTime').value, startAmpm: ampmState.start,
+      stopKm: eKm, stopTime: document.getElementById('stopTime').value, stopAmpm: ampmState.stop,
+      dist: calc.dist.toFixed(1), hrs: calc.hrs.toFixed(2),
+      earnings: (parseFloat(document.getElementById('earnings').value) || 0).toFixed(2),
+      dph: calc.dph.toFixed(2), cpk: calc.cpk.toFixed(1)
     };
-
-    if (editingJobId) {
-      jobs = jobs.map(j => j.id === editingJobId ? record : j);
-    } else {
-      jobs.unshift(record);
-    }
-
-    const saved = saveStorageArray('uber_jobs_v3', jobs);
-    clearJobForm();
-    renderJobs();
-    document.getElementById('jobStatus').textContent = saved
-      ? 'Job saved to records.'
-      : 'Job added in memory (browser blocked localStorage on this file URL; use Export Backup).';
+    if (editingJobId) jobs = jobs.map(function(j) { return j.id === editingJobId ? rec : j; });
+    else jobs.unshift(rec);
+    var saved = saveStorageArray('uber_jobs_v4', jobs);
+    addJob(); renderJobs();
+    document.getElementById('jobStatus').textContent = saved ? 'Job saved.' : 'Saved in memory only.';
   }
-
   function editSelected() {
-    if (!selectedJobId) {
-      document.getElementById('jobStatus').textContent = 'Tap a job row first to edit.';
-      return;
-    }
-    const job = jobs.find(j => j.id === selectedJobId);
-    if (!job) return;
-    editingJobId = job.id;
-    document.getElementById('jobDate').value = job.date;
-    document.getElementById('startKm').value = job.startKm;
-    document.getElementById('startTime').value = job.startTime;
-    document.getElementById('stopKm').value = job.stopKm;
-    document.getElementById('stopTime').value = job.stopTime;
-    document.getElementById('earnings').value = job.earnings;
-    setAmpm('start', job.startAmpm || 'AM');
-    setAmpm('stop', job.stopAmpm || 'PM');
-    updatePreview();
-    document.getElementById('jobStatus').textContent = 'Editing selected job. Tap Save Job to update.';
+    if (!selectedJobId) { document.getElementById('jobStatus').textContent = 'Tap a row first.'; return; }
+    var j = jobs.filter(function(x) { return x.id === selectedJobId; })[0];
+    if (!j) return;
+    editingJobId = j.id;
+    document.getElementById('jobDate').value = j.date; document.getElementById('startKm').value = j.startKm;
+    document.getElementById('startTime').value = j.startTime; document.getElementById('stopKm').value = j.stopKm;
+    document.getElementById('stopTime').value = j.stopTime; document.getElementById('earnings').value = j.earnings;
+    setAmpm('start', j.startAmpm || 'AM'); setAmpm('stop', j.stopAmpm || 'PM'); updatePreview();
   }
-
   function deleteSelected() {
-    if (!selectedJobId) {
-      document.getElementById('jobStatus').textContent = 'Tap a job row first to delete.';
-      return;
-    }
-    if (!confirm('Delete this job record?')) return;
-    jobs = jobs.filter(j => j.id !== selectedJobId);
-    selectedJobId = null;
-    saveStorageArray('uber_jobs_v3', jobs);
-    renderJobs();
-    document.getElementById('jobStatus').textContent = 'Job deleted.';
+    if (!selectedJobId) { document.getElementById('jobStatus').textContent = 'Tap a row first.'; return; }
+    jobs = jobs.filter(function(x) { return x.id !== selectedJobId; });
+    selectedJobId = null; saveStorageArray('uber_jobs_v4', jobs); renderJobs();
   }
-
   function renderJobs() {
-    const tbody = document.getElementById('recordsBody');
+    var tb = document.getElementById('recordsBody');
     document.getElementById('jobCount').textContent = String(jobs.length);
-    tbody.innerHTML = '';
-    jobs.forEach(j => {
-      const tr = document.createElement('tr');
+    tb.innerHTML = '';
+    for (var i = 0; i < jobs.length; i++) {
+      var j = jobs[i], tr = document.createElement('tr');
       if (j.id === selectedJobId) tr.className = 'selected';
-      tr.onclick = () => { selectedJobId = j.id; renderJobs(); };
-      tr.innerHTML = `
-        <td>${j.date || ''}</td>
-        <td>${j.startKm}</td>
-        <td>${formatDisplayTime(j.startTime, j.startAmpm)}</td>
-        <td>${j.stopKm}</td>
-        <td>${formatDisplayTime(j.stopTime, j.stopAmpm)}</td>
-        <td><strong>${j.dist}</strong></td>
-        <td><strong>${j.hrs}</strong></td>
-        <td>$${j.earnings}</td>
-        <td>$${j.dollarsPerHr || '0.00'}</td>
-        <td>${j.centsPerKm || '0.0'} ¢</td>
-      `;
-      tbody.appendChild(tr);
-    });
+      tr.setAttribute('data-id', j.id);
+      tr.onclick = function() { selectedJobId = this.getAttribute('data-id'); renderJobs(); };
+      tr.innerHTML = '<td>' + (j.date || '') + '</td><td>' + j.startKm + '</td><td>' + formatDisplayTime(j.startTime, j.startAmpm) +
+        '</td><td>' + j.stopKm + '</td><td>' + formatDisplayTime(j.stopTime, j.stopAmpm) + '</td><td><strong>' + j.dist +
+        '</strong></td><td><strong>' + j.hrs + '</strong></td><td>$' + j.earnings + '</td><td>$' + (j.dph || '0.00') + '</td><td>' + (j.cpk || '0.0') + '</td>';
+      tb.appendChild(tr);
+    }
   }
-
   function autoCalcGasDollars() {
-    const liters = parseFloat(document.getElementById('gasLiters').value);
-    const rate = parseFloat(document.getElementById('gasRate').value);
-    if (!Number.isNaN(liters) && !Number.isNaN(rate)) {
-      document.getElementById('gasDollars').value = (liters * rate).toFixed(2);
-    }
+    var l = parseFloat(document.getElementById('gasLiters').value), r = parseFloat(document.getElementById('gasRate').value);
+    if (!isNaN(l) && !isNaN(r)) document.getElementById('gasDollars').value = (l * r).toFixed(2);
   }
-
-  function clearGasForm() {
-    document.getElementById('gasKm').value = '';
-    document.getElementById('gasDate').value = '';
-    setTodayDate('gasDate');
-    document.getElementById('gasLiters').value = '';
-    document.getElementById('gasRate').value = '';
-    document.getElementById('gasDollars').value = '';
-    editingGasId = null;
-  }
-
   function addGas() {
-    clearGasForm();
-    selectedGasId = null;
-    renderGas();
-    document.getElementById('gasStatus').textContent = 'Ready for new gas entry.';
+    document.getElementById('gasKm').value = ''; document.getElementById('gasDate').value = ''; setTodayDate('gasDate');
+    document.getElementById('gasLiters').value = ''; document.getElementById('gasRate').value = ''; document.getElementById('gasDollars').value = '';
+    editingGasId = null; selectedGasId = null; renderGas();
   }
-
   function saveGas() {
-    const gasKm = parseFloat(document.getElementById('gasKm').value);
-    const date = document.getElementById('gasDate').value;
-    const liters = parseFloat(document.getElementById('gasLiters').value);
-    const rate = parseFloat(document.getElementById('gasRate').value);
-    let dollars = parseFloat(document.getElementById('gasDollars').value);
-
-    if (Number.isNaN(dollars) && !Number.isNaN(liters) && !Number.isNaN(rate)) {
-      dollars = liters * rate;
-    }
-
-    if (Number.isNaN(gasKm) || Number.isNaN(dollars)) {
-      document.getElementById('gasStatus').textContent = 'Enter Gas KM and Dollars (or Liters and Rate).';
-      return;
-    }
-
-    const entry = {
-      id: editingGasId || createUniqueId(),
-      gasKm,
-      date,
-      liters: Number.isNaN(liters) ? '' : liters.toFixed(2),
-      rate: Number.isNaN(rate) ? '' : rate.toFixed(3),
-      dollars: dollars.toFixed(2)
-    };
-
-    if (editingGasId) {
-      gasLogs = gasLogs.map(g => g.id === editingGasId ? entry : g);
-    } else {
-      gasLogs.unshift(entry);
-    }
-
-    const saved = saveStorageArray('uber_gas_logs_v3', gasLogs);
-    clearGasForm();
-    renderGas();
-    document.getElementById('gasStatus').textContent = saved
-      ? 'Gas record saved.'
-      : 'Gas record added in memory (storage restricted on content:// URL).';
+    autoCalcGasDollars();
+    var km = parseFloat(document.getElementById('gasKm').value), dl = parseFloat(document.getElementById('gasDollars').value);
+    if (isNaN(km) || isNaN(dl)) { document.getElementById('gasStatus').textContent = 'Enter Gas KM and Dollars.'; return; }
+    var l = parseFloat(document.getElementById('gasLiters').value), r = parseFloat(document.getElementById('gasRate').value);
+    var rec = { id: editingGasId || createUniqueId(), gasKm: km, date: document.getElementById('gasDate').value, liters: isNaN(l) ? '' : l.toFixed(2), rate: isNaN(r) ? '' : r.toFixed(3), dollars: dl.toFixed(2) };
+    if (editingGasId) gasLogs = gasLogs.map(function(g) { return g.id === editingGasId ? rec : g; });
+    else gasLogs.unshift(rec);
+    saveStorageArray('uber_gas_logs_v4', gasLogs); addGas(); renderGas();
+    document.getElementById('gasStatus').textContent = 'Gas saved.';
   }
-
   function editSelectedGas() {
-    if (!selectedGasId) {
-      document.getElementById('gasStatus').textContent = 'Tap a gas row first to edit.';
-      return;
+    if (!selectedGasId) return;
+    var g = gasLogs.filter(function(x) { return x.id === selectedGasId; })[0];
+    if (!g) return;
+    editingGasId = g.id;
+    document.getElementById('gasKm').value = g.gasKm; document.getElementById('gasDate').value = g.date;
+    document.getElementById('gasLiters').value = g.liters; document.getElementById('gasRate').value = g.rate; document.getElementById('gasDollars').value = g.dollars;
+  }
+  function deleteSelectedGas() {
+    if (!selectedGasId) return;
+    gasLogs = gasLogs.filter(function(x) { return x.id !== selectedGasId; });
+    selectedGasId = null; saveStorageArray('uber_gas_logs_v4', gasLogs); renderGas();
+  }
+  function renderGas() {
+    var tb = document.getElementById('gasBody');
+    document.getElementById('gasCount').textContent = String(gasLogs.length);
+    tb.innerHTML = '';
+    for (var i = 0; i < gasLogs.length; i++) {
+      var g = gasLogs[i], tr = document.createElement('tr');
+      if (g.id === selectedGasId) tr.className = 'selected';
+      tr.setAttribute('data-id', g.id);
+      tr.onclick = function() { selectedGasId = this.getAttribute('data-id'); renderGas(); };
+      tr.innerHTML = '<td>' + g.gasKm + '</td><td>' + (g.date || '') + '</td><td>' + (g.liters || '-') + '</td><td>' + (g.rate ? '$' + g.rate : '-') + '</td><td><strong>$' + g.dollars + '</strong></td>';
+      tb.appendChild(tr);
     }
-    const g = gasLogs.find(item => item.id ==
+  }
+  function exportJsonBackup() {
+    var blob = new Blob([JSON.stringify({ jobs: jobs, gasLogs: gasLogs }, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'uber_tracker_backup.json'; a.click(); URL.revokeObjectURL(url);
+  }
+  setTodayDate('jobDate'); setTodayDate('gasDate'); renderJobs(); renderGas(); updatePreview();
+</script>
+</body>
+</html>
