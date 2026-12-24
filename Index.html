@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uber Job Tracker</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 14px; background: #93c9ac; color: #103b25; }
+  .banner {
+    background: linear-gradient(180deg, #1b9b4b 0%, #0b6b2f 100%);
+    color: #ffffff;
+    text-align: center;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #07471f, 0 4px 10px rgba(0,0,0,0.18);
+    margin-bottom: 14px;
+    border: 2px solid #0e7a36;
+  }
+  .card {
+    background: #dff2e7;
+    padding: 14px;
+    border-radius: 12px;
+    border: 2px solid #14853e;
+    box-shadow: 0 2px 8px rgba(7, 71, 31, 0.14);
+    margin-bottom: 14px;
+  }
+  .section-title {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0b6b2f;
+    border-bottom: 2px solid #14853e;
+    padding-bottom: 5px;
+  }
+  .req-row { display: flex; flex-direction: column; margin-bottom: 10px; }
+  .req-row label { font-size: 13px; font-weight: 700; color: #0b6b2f; margin-bottom: 4px; }
+  .req-row input, .req-row select {
+    padding: 10px;
+    border: 2px solid #14853e;
+    border-radius: 6px;
+    font-size: 15px;
+    background: #ffffff;
+    color: #103b25;
+    width: 100%;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .time-wrap { display: flex; gap: 6px; align-items: stretch; }
+  .time-wrap input { flex: 1; }
+  .ampm { display: flex; border: 2px solid #14853e; border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+  .ampm button {
+    border: none;
+    background: #e9f6ee;
+    padding: 0 11px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0b6b2f;
+    cursor: pointer;
+  }
+  .ampm button.active { background: #14853e; color: #ffffff; }
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    background: #c8ead7;
+    border: 2px solid #14853e;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .summary span { display: block; font-size: 12px; font-weight: 600; color: #0b6b2f; }
+  .summary strong { font-size: 16px; color: #07471f; }
+  .btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  button.action {
+    padding: 11px;
+    border: 2px solid #0b6b2f;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #07471f;
+  }
+  .btn-add { background: #199447; color: #ffffff; }
+  .btn-save { background: #0e7a36; color: #ffffff; }
+  .btn-edit { background: #f2f9f4; color: #0b6b2f; }
+  .btn-del { background: #c62828; color: #ffffff; border-color: #7f1515; box-shadow: 0 2px 0 #7f1515; }
+  .btn-print { background: #0b6b2f; color: #ffffff; width: 100%; margin-top: 8px; }
+  .btn-backup { background: #e9f6ee; color: #0b6b2f; margin-top: 8px; width: 100%; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; background: #ffffff; }
+  th, td { border: 1px solid #14853e; padding: 7px 6px; text-align: left; white-space: nowrap; }
+  th { background: #14853e; color: #ffffff; }
+  tr.selected { background: #b7e4ca; }
+  tr:hover { background: #e5f5ec; cursor: pointer; }
+  .status-msg { font-size: 12px; font-weight: 700; color: #07471f; margin-top: 8px; min-height: 18px; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #ffffff; padding: 0; }
+    .card, .banner { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="banner">Uber Job &amp; Gas Tracker</div>
+
+<div class="card no-print">
+  <div class="section-title">Job Details (Serial Order)</div>
+
+  <div class="req-row">
+    <label for="jobDate">1. Date</label>
+    <input type="date" id="jobDate">
+  </div>
+
+  <div class="req-row">
+    <label for="startKm">2. Start Kilometers</label>
+    <input type="number" step="0.1" id="startKm" inputmode="decimal">
+  </div>
+
+  <div class="req-row">
+    <label for="startTime">3. Start Time (AM / PM)</label>
+    <div class="time-wrap">
+      <input type="time" id="startTime">
+      <div class="ampm" id="startAmpm">
+        <button type="button" class="active" onclick="setAmpm('start','AM')">AM</button>
+        <button type="button" onclick="setAmpm('start','PM')">PM</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="req-row">
+    <label for="stopKm">4. Stop Kilometers</label>
+    <input type="number" step="0.1" id="stopKm" inputmode="decimal">
+  </div>
+
+  <div class="req-row">
+    <label for="stopTime">5. Stop Time (AM / PM)</label>
+    <div class="time-wrap">
+      <input type="time" id="stopTime">
+      <div class="ampm" id="stopAmpm">
+        <button type="button" onclick="setAmpm('stop','AM')">AM</button>
+        <button type="button" class="active" onclick="setAmpm('stop','PM')">PM</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div><span>6. Total Distance</span><strong id="calcDist">0.0 km</strong></div>
+    <div><span>7. Total Time</span><strong id="calcHours">0.00 hrs</strong></div>
+  </div>
+
+  <div class="req-row">
+    <label for="earnings">8. Total Earnings (CAD $)</label>
+    <input type="number" step="0.01" id="earnings" inputmode="decimal">
+  </div>
+
+  <div class="summary">
+    <div><span>Earned Dollars / Hour</span><strong id="calcDollarsPerHr">$0.00/hr</strong></div>
+    <div><span>Cents / Kilometre</span><strong id="calcCentsPerKm">0.0 ¢/km</strong></div>
+  </div>
+
+  <div class="btns">
+    <button type="button" class="action btn-add" onclick="addJob()">Add Job</button>
+    <button type="button" class="action btn-save" onclick="saveJob()">Save Job</button>
+    <button type="button" class="action btn-edit" onclick="editSelected()">Edit Job</button>
+    <button type="button" class="action btn-del" onclick="deleteSelected()">Delete Job</button>
+  </div>
+  <div class="status-msg" id="jobStatus"></div>
+  <button type="button" class="action btn-print" onclick="window.print()">Print / Share as PDF</button>
+  <button type="button" class="action btn-backup" onclick="exportJsonBackup()">Export Backup (JSON)</button>
+</div>
+
+<div class="card no-print">
+  <div class="section-title">Gas Fill-Up Log</div>
+
+  <div class="grid-2">
+    <div class="req-row">
+      <label for="gasKm">Gas Filled at Kilometers</label>
+      <input type="number" step="0.1" id="gasKm" inputmode="decimal">
+    </div>
+    <div class="req-row">
+      <label for="gasDate">Gas Fill Date</label>
+      <input type="date" id="gasDate">
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="req-row">
+      <label for="gasLiters">Liters</label>
+      <input type="number" step="0.01" id="gasLiters" inputmode="decimal">
+    </div>
+    <div class="req-row">
+      <label for="gasRate">Rate per Liter ($)</label>
+      <input type="number" step="0.001" id="gasRate" inputmode="decimal">
+    </div>
+  </div>
+
+  <div class="req-row">
+    <label for="gasDollars">Total Dollars ($)</label>
+    <input type="number" step="0.01" id="gasDollars" inputmode="decimal">
+  </div>
+
+  <div class="btns">
+    <button type="button" class="action btn-add" onclick="addGas()">Add Gas</button>
+    <button type="button" class="action btn-save" onclick="saveGas()">Save Gas</button>
+    <button type="button" class="action btn-edit" onclick="editSelectedGas()">Edit Gas</button>
+    <button type="button" class="action btn-del" onclick="deleteSelectedGas()">Delete Gas</button>
+  </div>
+  <div class="status-msg" id="gasStatus"></div>
+</div>
+
+<div class="card">
+  <div class="section-title">9. Job Records (<span id="jobCount">0</span>)</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>1. Date</th>
+          <th>2. Start KM</th>
+          <th>3. Start Time</th>
+          <th>4. Stop KM</th>
+          <th>5. Stop Time</th>
+          <th>6. Distance</th>
+          <th>7. Hours</th>
+          <th>8. Earnings</th>
+          <th>$/Hr</th>
+          <th>¢/KM</th>
+        </tr>
+      </thead>
+      <tbody id="recordsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">Gas Records (<span id="gasCount">0</span>)</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Gas KM</th>
+          <th>Date</th>
+          <th>Liters</th>
+          <th>Rate / L</th>
+          <th>Dollars ($)</th>
+        </tr>
+      </thead>
+      <tbody id="gasBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const memoryStore = {};
+  let storageBlocked = false;
+
+  function loadStorageArray(key) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {
+      storageBlocked = true;
+    }
+    return Array.isArray(memoryStore[key]) ? memoryStore[key] : [];
+  }
+
+  function saveStorageArray(key, data) {
+    memoryStore[key] = data;
+    try {
+      window.localStorage.setItem(key, JSON.stringify(data));
+      return true;
+    } catch (e) {
+      storageBlocked = true;
+      return false;
+    }
+  }
+
+  function createUniqueId() {
+    return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  let jobs = loadStorageArray('uber_jobs_v3');
+  let gasLogs = loadStorageArray('uber_gas_logs_v3');
+  let selectedJobId = null;
+  let editingJobId = null;
+  let selectedGasId = null;
+  let editingGasId = null;
+  let ampmState = { start: 'AM', stop: 'PM' };
+
+  function setTodayDate(id) {
+    const el = document.getElementById(id);
+    if (!el.value) {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      el.value = `${yyyy}-${mm}-${dd}`;
+    }
+  }
+
+  setTodayDate('jobDate');
+  setTodayDate('gasDate');
+
+  ['startKm','stopKm','startTime','stopTime','earnings'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', updatePreview);
+    el.addEventListener('change', updatePreview);
+    el.addEventListener('blur', updatePreview);
+  });
+
+  ['gasLiters','gasRate'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', autoCalcGasDollars);
+    el.addEventListener('change', autoCalcGasDollars);
+    el.addEventListener('blur', autoCalcGasDollars);
+  });
+
+  function setAmpm(which, val) {
+    ampmState[which] = val;
+    const container = document.getElementById(which + 'Ampm');
+    Array.from(container.children).forEach(btn => {
+      btn.classList.toggle('active', btn.textContent === val);
+    });
+    updatePreview();
+  }
+
+  function parseTimeMinutes(timeVal, ampm) {
+    if (!timeVal || !timeVal.includes(':')) return null;
+    const parts = timeVal.split(':').map(Number);
+    let h = parts[0];
+    const m = parts[1];
+    if (Number.isNaN(h) || Number.isNaN(m) || m < 0 || m > 59) return null;
+
+    // If user entered 24-hour time (>= 13), honor 24-hour directly
+    if (h >= 13 && h <= 23) {
+      return h * 60 + m;
+    }
+    if (h >= 1 && h <= 12) {
+      if (ampm === 'PM' && h !== 12) h += 12;
+      if (ampm === 'AM' && h === 12) h = 0;
+      return h * 60 + m;
+    }
+    if (h === 0) {
+      return ampm === 'PM' ? 12 * 60 + m : m;
+    }
+    return null;
+  }
+
+  function formatDisplayTime(timeVal, ampm) {
+    if (!timeVal || !timeVal.includes(':')) return '';
+    const parts = timeVal.split(':').map(Number);
+    const h = parts[0];
+    const m = String(parts[1] || 0).padStart(2, '0');
+    if (h >= 13) {
+      return `${h - 12}:${m} PM`;
+    }
+    if (h === 12) {
+      return `12:${m} ${ampm || 'PM'}`;
+    }
+    if (h === 0) {
+      return `12:${m} ${ampm || 'AM'}`;
+    }
+    return `${h}:${m} ${ampm || 'AM'}`;
+  }
+
+  function updatePreview() {
+    const sKm = parseFloat(document.getElementById('startKm').value);
+    const eKm = parseFloat(document.getElementById('stopKm').value);
+    const dist = (!Number.isNaN(sKm) && !Number.isNaN(eKm) && eKm >= sKm) ? (eKm - sKm) : 0;
+
+    const sMin = parseTimeMinutes(document.getElementById('startTime').value, ampmState.start);
+    const eMin = parseTimeMinutes(document.getElementById('stopTime').value, ampmState.stop);
+    let hrs = 0;
+    if (sMin !== null && eMin !== null) {
+      let diff = eMin - sMin;
+      if (diff < 0) diff += 1440;
+      hrs = diff / 60;
+    }
+
+    const earnings = parseFloat(document.getElementById('earnings').value);
+    const validEarnings = !Number.isNaN(earnings) && earnings > 0 ? earnings : 0;
+    const dollarsPerHr = hrs > 0 ? validEarnings / hrs : 0;
+    const centsPerKm = dist > 0 ? (validEarnings * 100) / dist : 0;
+
+    document.getElementById('calcDist').textContent = dist.toFixed(1) + ' km';
+    document.getElementById('calcHours').textContent = hrs.toFixed(2) + ' hrs';
+    document.getElementById('calcDollarsPerHr').textContent = '$' + dollarsPerHr.toFixed(2) + '/hr';
+    document.getElementById('calcCentsPerKm').textContent = centsPerKm.toFixed(1) + ' ¢/km';
+
+    return {
+      dist,
+      hrs,
+      dollarsPerHr,
+      centsPerKm,
+      validTime: sMin !== null && eMin !== null
+    };
+  }
+
+  function clearJobForm() {
+    document.getElementById('jobDate').value = '';
+    setTodayDate('jobDate');
+    document.getElementById('startKm').value = '';
+    document.getElementById('startTime').value = '';
+    document.getElementById('stopKm').value = '';
+    document.getElementById('stopTime').value = '';
+    document.getElementById('earnings').value = '';
+    setAmpm('start', 'AM');
+    setAmpm('stop', 'PM');
+    editingJobId = null;
+    updatePreview();
+  }
+
+  function addJob() {
+    clearJobForm();
+    selectedJobId = null;
+    renderJobs();
+    document.getElementById('jobStatus').textContent = 'Ready for new job entry.';
+  }
+
+  function saveJob() {
+    const date = document.getElementById('jobDate').value;
+    const startKm = parseFloat(document.getElementById('startKm').value);
+    const startTime = document.getElementById('startTime').value;
+    const stopKm = parseFloat(document.getElementById('stopKm').value);
+    const stopTime = document.getElementById('stopTime').value;
+    const earnings = parseFloat(document.getElementById('earnings').value) || 0;
+    const { dist, hrs, dollarsPerHr, centsPerKm, validTime } = updatePreview();
+
+    if (Number.isNaN(startKm) || Number.isNaN(stopKm) || !validTime) {
+      document.getElementById('jobStatus').textContent = 'Please fill Start/Stop KM and Start/Stop Time.';
+      return;
+    }
+
+    const record = {
+      id: editingJobId || createUniqueId(),
+      date,
+      startKm,
+      startTime,
+      startAmpm: ampmState.start,
+      stopKm,
+      stopTime,
+      stopAmpm: ampmState.stop,
+      dist: dist.toFixed(1),
+      hrs: hrs.toFixed(2),
+      earnings: earnings.toFixed(2),
+      dollarsPerHr: dollarsPerHr.toFixed(2),
+      centsPerKm: centsPerKm.toFixed(1)
+    };
+
+    if (editingJobId) {
+      jobs = jobs.map(j => j.id === editingJobId ? record : j);
+    } else {
+      jobs.unshift(record);
+    }
+
+    const saved = saveStorageArray('uber_jobs_v3', jobs);
+    clearJobForm();
+    renderJobs();
+    document.getElementById('jobStatus').textContent = saved
+      ? 'Job saved to records.'
+      : 'Job added in memory (browser blocked localStorage on this file URL; use Export Backup).';
+  }
+
+  function editSelected() {
+    if (!selectedJobId) {
+      document.getElementById('jobStatus').textContent = 'Tap a job row first to edit.';
+      return;
+    }
+    const job = jobs.find(j => j.id === selectedJobId);
+    if (!job) return;
+    editingJobId = job.id;
+    document.getElementById('jobDate').value = job.date;
+    document.getElementById('startKm').value = job.startKm;
+    document.getElementById('startTime').value = job.startTime;
+    document.getElementById('stopKm').value = job.stopKm;
+    document.getElementById('stopTime').value = job.stopTime;
+    document.getElementById('earnings').value = job.earnings;
+    setAmpm('start', job.startAmpm || 'AM');
+    setAmpm('stop', job.stopAmpm || 'PM');
+    updatePreview();
+    document.getElementById('jobStatus').textContent = 'Editing selected job. Tap Save Job to update.';
+  }
+
+  function deleteSelected() {
+    if (!selectedJobId) {
+      document.getElementById('jobStatus').textContent = 'Tap a job row first to delete.';
+      return;
+    }
+    if (!confirm('Delete this job record?')) return;
+    jobs = jobs.filter(j => j.id !== selectedJobId);
+    selectedJobId = null;
+    saveStorageArray('uber_jobs_v3', jobs);
+    renderJobs();
+    document.getElementById('jobStatus').textContent = 'Job deleted.';
+  }
+
+  function renderJobs() {
+    const tbody = document.getElementById('recordsBody');
+    document.getElementById('jobCount').textContent = String(jobs.length);
+    tbody.innerHTML = '';
+    jobs.forEach(j => {
+      const tr = document.createElement('tr');
+      if (j.id === selectedJobId) tr.className = 'selected';
+      tr.onclick = () => { selectedJobId = j.id; renderJobs(); };
+      tr.innerHTML = `
+        <td>${j.date || ''}</td>
+        <td>${j.startKm}</td>
+        <td>${formatDisplayTime(j.startTime, j.startAmpm)}</td>
+        <td>${j.stopKm}</td>
+        <td>${formatDisplayTime(j.stopTime, j.stopAmpm)}</td>
+        <td><strong>${j.dist}</strong></td>
+        <td><strong>${j.hrs}</strong></td>
+        <td>$${j.earnings}</td>
+        <td>$${j.dollarsPerHr || '0.00'}</td>
+        <td>${j.centsPerKm || '0.0'} ¢</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function autoCalcGasDollars() {
+    const liters = parseFloat(document.getElementById('gasLiters').value);
+    const rate = parseFloat(document.getElementById('gasRate').value);
+    if (!Number.isNaN(liters) && !Number.isNaN(rate)) {
+      document.getElementById('gasDollars').value = (liters * rate).toFixed(2);
+    }
+  }
+
+  function clearGasForm() {
+    document.getElementById('gasKm').value = '';
+    document.getElementById('gasDate').value = '';
+    setTodayDate('gasDate');
+    document.getElementById('gasLiters').value = '';
+    document.getElementById('gasRate').value = '';
+    document.getElementById('gasDollars').value = '';
+    editingGasId = null;
+  }
+
+  function addGas() {
+    clearGasForm();
+    selectedGasId = null;
+    renderGas();
+    document.getElementById('gasStatus').textContent = 'Ready for new gas entry.';
+  }
+
+  function saveGas() {
+    const gasKm = parseFloat(document.getElementById('gasKm').value);
+    const date = document.getElementById('gasDate').value;
+    const liters = parseFloat(document.getElementById('gasLiters').value);
+    const rate = parseFloat(document.getElementById('gasRate').value);
+    let dollars = parseFloat(document.getElementById('gasDollars').value);
+
+    if (Number.isNaN(dollars) && !Number.isNaN(liters) && !Number.isNaN(rate)) {
+      dollars = liters * rate;
+    }
+
+    if (Number.isNaN(gasKm) || Number.isNaN(dollars)) {
+      document.getElementById('gasStatus').textContent = 'Enter Gas KM and Dollars (or Liters and Rate).';
+      return;
+    }
+
+    const entry = {
+      id: editingGasId || createUniqueId(),
+      gasKm,
+      date,
+      liters: Number.isNaN(liters) ? '' : liters.toFixed(2),
+      rate: Number.isNaN(rate) ? '' : rate.toFixed(3),
+      dollars: dollars.toFixed(2)
+    };
+
+    if (editingGasId) {
+      gasLogs = gasLogs.map(g => g.id === editingGasId ? entry : g);
+    } else {
+      gasLogs.unshift(entry);
+    }
+
+    const saved = saveStorageArray('uber_gas_logs_v3', gasLogs);
+    clearGasForm();
+    renderGas();
+    document.getElementById('gasStatus').textContent = saved
+      ? 'Gas record saved.'
+      : 'Gas record added in memory (storage restricted on content:// URL).';
+  }
+
+  function editSelectedGas() {
+    if (!selectedGasId) {
+      document.getElementById('gasStatus').textContent = 'Tap a gas row first to edit.';
+      return;
+    }
+    const g = gasLogs.find(item => item.id ==
