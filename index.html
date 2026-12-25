@@ -73,11 +73,6 @@
   @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } }
 </style>
 </head>
- if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
  
 <body>
 
@@ -533,6 +528,12 @@
     }
   }
   setTodayDate('jobDate'); setTodayDate('gasDate'); renderJobs(); renderGas(); updatePreview();
+ if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+ }
+ 
 </script>
 </body>
 </html>
