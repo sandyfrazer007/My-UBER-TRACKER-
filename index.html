@@ -259,7 +259,9 @@
   }
   async function linkAutoSaveFile() {
     if (!window.showSaveFilePicker) {
-      document.getElementById('autoSaveStatus').textContent = 'Direct file link is not supported here; turn on Auto-save copy above.';
+    async function linkAutoSaveFile() {
+    if (!window.showSaveFilePicker) {
+      document.getElementById('autoSaveStatus').textContent = 'Direct file link is not supported in this browser; records are saved in offline storage.';
       return;
     }
     try {
@@ -273,19 +275,20 @@
       document.getElementById('autoSaveStatus').textContent = 'File linking cancelled.';
     }
   }
+
   async function syncRecordsToMobileFile(forceWrite) {
+    if (!autoFileHandle || !autoFileHandle.createWritable) return;
     var payload = JSON.stringify({ updatedAt: new Date().toISOString(), jobs: jobs, gasLogs: gasLogs }, null, 2);
-    if (autoFileHandle && autoFileHandle.createWritable) {
-      try {
-        var w = await autoFileHandle.createWritable();
-        await w.write(payload);
-        await w.close();
-        document.getElementById('autoSaveStatus').textContent = 'Auto-saved to ' + autoFileHandle.name + '.';
-        return;
-      } catch (e) {
-        document.getElementById('autoSaveStatus').textContent = 'Could not overwrite linked file; check permissions.';
-      }
+    try {
+      var w = await autoFileHandle.createWritable();
+      await w.write(payload);
+      await w.close();
+      document.getElementById('autoSaveStatus').textContent = 'Auto-saved to ' + autoFileHandle.name + '.';
+    } catch (e) {
+      document.getElementById('autoSaveStatus').textContent = 'Could not overwrite linked file; check permissions.';
     }
+  }
+
     if (autoDownloadEnabled || forceWrite) {
       var blob = new Blob([payload], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
