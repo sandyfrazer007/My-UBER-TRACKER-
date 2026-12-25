@@ -47,12 +47,20 @@
     padding: 11px; border: 2px solid #0b6b2f; border-radius: 8px; font-size: 14px;
     font-weight: 700; cursor: pointer; box-shadow: 0 2px 0 #07471f;
   }
-  .btn-add { background: #199447; color: #ffffff; }
+  .btn-start { background: #1b9b4b; color: #ffffff; }
   .btn-save { background: #0e7a36; color: #ffffff; }
   .btn-edit { background: #f2f9f4; color: #0b6b2f; }
   .btn-del { background: #c62828; color: #ffffff; border-color: #7f1515; box-shadow: 0 2px 0 #7f1515; }
   .btn-print { background: #0b6b2f; color: #ffffff; width: 100%; margin-top: 8px; }
-  .btn-backup { background: #e9f6ee; color: #0b6b2f; margin-top: 8px; width: 100%; }
+  .btn-toggle { background: #c8ead7; color: #0b6b2f; width: 100%; margin-bottom: 10px; }
+  .auto-box {
+    background: #e9f6ee; border: 2px solid #14853e; border-radius: 8px;
+    padding: 10px; margin-top: 10px; font-size: 13px;
+  }
+  .auto-box label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #0b6b2f; cursor: pointer; }
+  .hidden { display: none !important; }
+  .badge-open { background: #fff3cd; color: #7a4f01; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+  .badge-done { background: #d1fadf; color: #067647; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 12px; background: #ffffff; }
   th, td { border: 1px solid #14853e; padding: 7px 6px; text-align: left; white-space: nowrap; }
@@ -67,7 +75,7 @@
 <div class="banner">Uber Job &amp; Gas Tracker</div>
 
 <div class="card no-print">
-  <div class="section-title">Job Details (Serial Order)</div>
+  <div class="section-title">Job Details (Start First, Stop Later)</div>
 
   <div class="req-row">
     <label for="jobDate">1. Date</label>
@@ -91,7 +99,7 @@
   </div>
 
   <div class="req-row">
-    <label for="stopKm">4. Stop Kilometers</label>
+    <label for="stopKm">4. Stop Kilometers (Fill when stopping job)</label>
     <input type="number" step="0.1" id="stopKm" oninput="updatePreview()" onchange="updatePreview()">
   </div>
 
@@ -122,17 +130,32 @@
   </div>
 
   <div class="btns">
-    <button type="button" class="action btn-add" onclick="addJob()">Add Job</button>
+    <button type="button" class="action btn-start" onclick="startJob()">Start Job</button>
     <button type="button" class="action btn-save" onclick="saveJob()">Save Job</button>
     <button type="button" class="action btn-edit" onclick="editSelected()">Edit Job</button>
     <button type="button" class="action btn-del" onclick="deleteSelected()">Delete Job</button>
   </div>
   <div class="status-msg" id="jobStatus"></div>
+
+  <div class="auto-box">
+    <label>
+      <input type="checkbox" id="autoDownloadToggle" onchange="toggleAutoDownload()">
+      Auto-save copy to device on every Save/Edit/Delete
+    </label>
+    <button type="button" class="action btn-edit" style="width:100%;margin-top:8px;" onclick="linkAutoSaveFile()">Link Mobile File for Direct Auto-Save</button>
+    <div class="status-msg" id="autoSaveStatus">Using browser offline storage.</div>
+  </div>
+
   <button type="button" class="action btn-print" onclick="window.print()">Print / Share as PDF</button>
-  <button type="button" class="action btn-backup" onclick="exportJsonBackup()">Export Backup (JSON)</button>
 </div>
 
-<div class="card no-print">
+<div class="no-print">
+  <button type="button" class="action btn-toggle" onclick="toggleSection('gasLogCard', 'gasLogToggleLabel')">
+    <span id="gasLogToggleLabel">Show Gas Fill-Up Log</span>
+  </button>
+</div>
+
+<div class="card no-print hidden" id="gasLogCard">
   <div class="section-title">Gas Fill-Up Log</div>
   <div class="grid-2">
     <div class="req-row"><label for="gasKm">Gas Filled at Kilometers</label><input type="number" step="0.1" id="gasKm"></div>
@@ -144,7 +167,7 @@
   </div>
   <div class="req-row"><label for="gasDollars">Total Dollars ($)</label><input type="number" step="0.01" id="gasDollars"></div>
   <div class="btns">
-    <button type="button" class="action btn-add" onclick="addGas()">Add Gas</button>
+    <button type="button" class="action btn-start" onclick="addGas()">Add Gas</button>
     <button type="button" class="action btn-save" onclick="saveGas()">Save Gas</button>
     <button type="button" class="action btn-edit" onclick="editSelectedGas()">Edit Gas</button>
     <button type="button" class="action btn-del" onclick="deleteSelectedGas()">Delete Gas</button>
@@ -157,14 +180,24 @@
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>1. Date</th><th>2. Start KM</th><th>3. Start Time</th><th>4. Stop KM</th><th>5. Stop Time</th><th>6. Distance</th><th>7. Hours</th><th>8. Earnings</th><th>$/Hr</th><th>c/KM</th></tr>
+        <tr>
+          <th>Status</th><th>1. Date</th><th>2. Start KM</th><th>3. Start Time</th>
+          <th>4. Stop KM</th><th>5. Stop Time</th><th>6. Distance</th><th>7. Hours</th>
+          <th>8. Earnings</th><th>$/Hr</th><th>c/KM</th>
+        </tr>
       </thead>
       <tbody id="recordsBody"></tbody>
     </table>
   </div>
 </div>
 
-<div class="card">
+<div class="no-print">
+  <button type="button" class="action btn-toggle" onclick="toggleSection('gasRecordsCard', 'gasRecordsToggleLabel')">
+    <span id="gasRecordsToggleLabel">Show Gas Records (0)</span>
+  </button>
+</div>
+
+<div class="card hidden" id="gasRecordsCard">
   <div class="section-title">Gas Records (<span id="gasCount">0</span>)</div>
   <div class="table-wrap">
     <table>
@@ -181,10 +214,15 @@
   };
 
   var memoryStore = {};
-  var jobs = loadStorageArray('uber_jobs_v4');
-  var gasLogs = loadStorageArray('uber_gas_logs_v4');
+  var jobs = loadStorageArray('uber_jobs_v5');
+  var gasLogs = loadStorageArray('uber_gas_logs_v5');
   var selectedJobId = null, editingJobId = null, selectedGasId = null, editingGasId = null;
   var ampmState = { start: 'AM', stop: 'PM' };
+  var autoFileHandle = null;
+  var autoDownloadEnabled = false;
+
+  try { autoDownloadEnabled = window.localStorage.getItem('uber_auto_dl_v5') === '1'; } catch (e) {}
+  document.getElementById('autoDownloadToggle').checked = autoDownloadEnabled;
 
   function loadStorageArray(key) {
     try {
@@ -195,7 +233,10 @@
   }
   function saveStorageArray(key, data) {
     memoryStore[key] = data;
-    try { window.localStorage.setItem(key, JSON.stringify(data)); return true; } catch (e) { return false; }
+    var ok = true;
+    try { window.localStorage.setItem(key, JSON.stringify(data)); } catch (e) { ok = false; }
+    syncRecordsToMobileFile();
+    return ok;
   }
   function createUniqueId() { return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8); }
   function setTodayDate(id) {
@@ -203,6 +244,61 @@
     if (el && !el.value) {
       var d = new Date();
       el.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+  }
+  function toggleSection(cardId, labelId) {
+    var card = document.getElementById(cardId);
+    var label = document.getElementById(labelId);
+    var isHidden = card.classList.toggle('hidden');
+    if (cardId === 'gasLogCard') label.textContent = isHidden ? 'Show Gas Fill-Up Log' : 'Hide Gas Fill-Up Log';
+    if (cardId === 'gasRecordsCard') label.textContent = (isHidden ? 'Show Gas Records' : 'Hide Gas Records') + ' (' + gasLogs.length + ')';
+  }
+  function toggleAutoDownload() {
+    autoDownloadEnabled = document.getElementById('autoDownloadToggle').checked;
+    try { window.localStorage.setItem('uber_auto_dl_v5', autoDownloadEnabled ? '1' : '0'); } catch (e) {}
+    document.getElementById('autoSaveStatus').textContent = autoDownloadEnabled
+      ? 'Auto-download enabled on every save.'
+      : (autoFileHandle ? 'Direct auto-save linked to file.' : 'Using browser offline storage.');
+  }
+  async function linkAutoSaveFile() {
+    if (!window.showSaveFilePicker) {
+      document.getElementById('autoSaveStatus').textContent = 'Direct file link is not supported here; turn on Auto-save copy above.';
+      return;
+    }
+    try {
+      autoFileHandle = await window.showSaveFilePicker({
+        suggestedName: 'uber_tracker_records.json',
+        types: [{ description: 'JSON Records', accept: { 'application/json': ['.json'] } }]
+      });
+      document.getElementById('autoSaveStatus').textContent = 'Linked: ' + autoFileHandle.name + ' (updates automatically).';
+      syncRecordsToMobileFile(true);
+    } catch (e) {
+      document.getElementById('autoSaveStatus').textContent = 'File linking cancelled.';
+    }
+  }
+  async function syncRecordsToMobileFile(forceWrite) {
+    var payload = JSON.stringify({ updatedAt: new Date().toISOString(), jobs: jobs, gasLogs: gasLogs }, null, 2);
+    if (autoFileHandle && autoFileHandle.createWritable) {
+      try {
+        var w = await autoFileHandle.createWritable();
+        await w.write(payload);
+        await w.close();
+        document.getElementById('autoSaveStatus').textContent = 'Auto-saved to ' + autoFileHandle.name + '.';
+        return;
+      } catch (e) {
+        document.getElementById('autoSaveStatus').textContent = 'Could not overwrite linked file; check permissions.';
+      }
+    }
+    if (autoDownloadEnabled || forceWrite) {
+      var blob = new Blob([payload], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'uber_tracker_records.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
   }
   function setAmpm(which, val) {
@@ -254,52 +350,110 @@
     document.getElementById('calcHours').textContent = hrs.toFixed(2) + ' hrs';
     document.getElementById('calcDollarsPerHr').textContent = '$' + dph.toFixed(2) + '/hr';
     document.getElementById('calcCentsPerKm').textContent = cpk.toFixed(1) + ' c/km';
-    return { dist: dist, hrs: hrs, dph: dph, cpk: cpk, validTime: (sMin !== null && eMin !== null) };
+    return { dist: dist, hrs: hrs, dph: dph, cpk: cpk, validStartTime: sMin !== null, validStopTime: eMin !== null };
   }
-  function addJob() {
+  function clearJobInputs() {
     document.getElementById('jobDate').value = ''; setTodayDate('jobDate');
     document.getElementById('startKm').value = ''; document.getElementById('startTime').value = '';
     document.getElementById('stopKm').value = ''; document.getElementById('stopTime').value = '';
     document.getElementById('earnings').value = ''; editingJobId = null; selectedJobId = null;
-    setAmpm('start', 'AM'); setAmpm('stop', 'PM'); renderJobs();
-    document.getElementById('jobStatus').textContent = 'Ready for new job.';
+    setAmpm('start', 'AM'); setAmpm('stop', 'PM'); updatePreview();
+  }
+  function startJob() {
+    var calc = updatePreview();
+    var sKm = parseFloat(document.getElementById('startKm').value);
+    var dateVal = document.getElementById('jobDate').value;
+    if (!dateVal || isNaN(sKm) || !calc.validStartTime) {
+      document.getElementById('jobStatus').textContent = 'Enter Date, Start Kilometers, and Start Time to start a job.';
+      return;
+    }
+    var rec = {
+      id: editingJobId || createUniqueId(),
+      status: 'In Progress',
+      date: dateVal,
+      startKm: sKm,
+      startTime: document.getElementById('startTime').value,
+      startAmpm: ampmState.start,
+      stopKm: '',
+      stopTime: '',
+      stopAmpm: ampmState.stop,
+      dist: '0.0',
+      hrs: '0.00',
+      earnings: '0.00',
+      dph: '0.00',
+      cpk: '0.0'
+    };
+    if (editingJobId) {
+      jobs = jobs.map(function(j) { return j.id === editingJobId ? rec : j; });
+    } else {
+      jobs.unshift(rec);
+    }
+    saveStorageArray('uber_jobs_v5', jobs);
+    clearJobInputs();
+    renderJobs();
+    document.getElementById('jobStatus').textContent = 'Job started and saved. Tap it later to enter Stop KM & Stop Time.';
   }
   function saveJob() {
     var calc = updatePreview();
     var sKm = parseFloat(document.getElementById('startKm').value);
     var eKm = parseFloat(document.getElementById('stopKm').value);
-    if (isNaN(sKm) || isNaN(eKm) || !calc.validTime) {
-      document.getElementById('jobStatus').textContent = 'Enter Start/Stop KM and Start/Stop Time.'; return;
+    var dateVal = document.getElementById('jobDate').value;
+    if (!dateVal || isNaN(sKm) || !calc.validStartTime) {
+      document.getElementById('jobStatus').textContent = 'Enter Date, Start Kilometers, and Start Time first.';
+      return;
     }
+    var isCompleted = !isNaN(eKm) && calc.validStopTime;
     var rec = {
       id: editingJobId || createUniqueId(),
-      date: document.getElementById('jobDate').value,
-      startKm: sKm, startTime: document.getElementById('startTime').value, startAmpm: ampmState.start,
-      stopKm: eKm, stopTime: document.getElementById('stopTime').value, stopAmpm: ampmState.stop,
-      dist: calc.dist.toFixed(1), hrs: calc.hrs.toFixed(2),
+      status: isCompleted ? 'Completed' : 'In Progress',
+      date: dateVal,
+      startKm: sKm,
+      startTime: document.getElementById('startTime').value,
+      startAmpm: ampmState.start,
+      stopKm: isNaN(eKm) ? '' : eKm,
+      stopTime: calc.validStopTime ? document.getElementById('stopTime').value : '',
+      stopAmpm: ampmState.stop,
+      dist: isCompleted ? calc.dist.toFixed(1) : '0.0',
+      hrs: isCompleted ? calc.hrs.toFixed(2) : '0.00',
       earnings: (parseFloat(document.getElementById('earnings').value) || 0).toFixed(2),
-      dph: calc.dph.toFixed(2), cpk: calc.cpk.toFixed(1)
+      dph: isCompleted ? calc.dph.toFixed(2) : '0.00',
+      cpk: isCompleted ? calc.cpk.toFixed(1) : '0.0'
     };
-    if (editingJobId) jobs = jobs.map(function(j) { return j.id === editingJobId ? rec : j; });
-    else jobs.unshift(rec);
-    var saved = saveStorageArray('uber_jobs_v4', jobs);
-    addJob(); renderJobs();
-    document.getElementById('jobStatus').textContent = saved ? 'Job saved.' : 'Saved in memory only.';
+    if (editingJobId) {
+      jobs = jobs.map(function(j) { return j.id === editingJobId ? rec : j; });
+    } else {
+      jobs.unshift(rec);
+    }
+    saveStorageArray('uber_jobs_v5', jobs);
+    clearJobInputs();
+    renderJobs();
+    document.getElementById('jobStatus').textContent = isCompleted
+      ? 'Job completed and saved to records.'
+      : 'Starting info saved as In Progress. Fill Stop KM & Stop Time later to complete.';
   }
   function editSelected() {
-    if (!selectedJobId) { document.getElementById('jobStatus').textContent = 'Tap a row first.'; return; }
+    if (!selectedJobId) { document.getElementById('jobStatus').textContent = 'Tap a job row first.'; return; }
     var j = jobs.filter(function(x) { return x.id === selectedJobId; })[0];
     if (!j) return;
     editingJobId = j.id;
-    document.getElementById('jobDate').value = j.date; document.getElementById('startKm').value = j.startKm;
-    document.getElementById('startTime').value = j.startTime; document.getElementById('stopKm').value = j.stopKm;
-    document.getElementById('stopTime').value = j.stopTime; document.getElementById('earnings').value = j.earnings;
-    setAmpm('start', j.startAmpm || 'AM'); setAmpm('stop', j.stopAmpm || 'PM'); updatePreview();
+    document.getElementById('jobDate').value = j.date || '';
+    document.getElementById('startKm').value = j.startKm;
+    document.getElementById('startTime').value = j.startTime || '';
+    document.getElementById('stopKm').value = j.stopKm === '' ? '' : j.stopKm;
+    document.getElementById('stopTime').value = j.stopTime || '';
+    document.getElementById('earnings').value = j.earnings || '';
+    setAmpm('start', j.startAmpm || 'AM');
+    setAmpm('stop', j.stopAmpm || 'PM');
+    updatePreview();
+    document.getElementById('jobStatus').textContent = 'Editing job. Enter stop info and tap Save Job.';
   }
   function deleteSelected() {
-    if (!selectedJobId) { document.getElementById('jobStatus').textContent = 'Tap a row first.'; return; }
+    if (!selectedJobId) { document.getElementById('jobStatus').textContent = 'Tap a job row first.'; return; }
     jobs = jobs.filter(function(x) { return x.id !== selectedJobId; });
-    selectedJobId = null; saveStorageArray('uber_jobs_v4', jobs); renderJobs();
+    selectedJobId = null;
+    saveStorageArray('uber_jobs_v5', jobs);
+    renderJobs();
+    document.getElementById('jobStatus').textContent = 'Job deleted.';
   }
   function renderJobs() {
     var tb = document.getElementById('recordsBody');
@@ -310,9 +464,13 @@
       if (j.id === selectedJobId) tr.className = 'selected';
       tr.setAttribute('data-id', j.id);
       tr.onclick = function() { selectedJobId = this.getAttribute('data-id'); renderJobs(); };
-      tr.innerHTML = '<td>' + (j.date || '') + '</td><td>' + j.startKm + '</td><td>' + formatDisplayTime(j.startTime, j.startAmpm) +
-        '</td><td>' + j.stopKm + '</td><td>' + formatDisplayTime(j.stopTime, j.stopAmpm) + '</td><td><strong>' + j.dist +
-        '</strong></td><td><strong>' + j.hrs + '</strong></td><td>$' + j.earnings + '</td><td>$' + (j.dph || '0.00') + '</td><td>' + (j.cpk || '0.0') + '</td>';
+      var badge = (j.status === 'In Progress')
+        ? '<span class="badge-open">In Progress</span>'
+        : '<span class="badge-done">Completed</span>';
+      tr.innerHTML = '<td>' + badge + '</td><td>' + (j.date || '') + '</td><td>' + j.startKm + '</td><td>' +
+        formatDisplayTime(j.startTime, j.startAmpm) + '</td><td>' + (j.stopKm === '' ? '-' : j.stopKm) + '</td><td>' +
+        formatDisplayTime(j.stopTime, j.stopAmpm) + '</td><td><strong>' + j.dist + '</strong></td><td><strong>' +
+        j.hrs + '</strong></td><td>$' + j.earnings + '</td><td>$' + (j.dph || '0.00') + '</td><td>' + (j.cpk || '0.0') + '</td>';
       tb.appendChild(tr);
     }
   }
@@ -333,7 +491,7 @@
     var rec = { id: editingGasId || createUniqueId(), gasKm: km, date: document.getElementById('gasDate').value, liters: isNaN(l) ? '' : l.toFixed(2), rate: isNaN(r) ? '' : r.toFixed(3), dollars: dl.toFixed(2) };
     if (editingGasId) gasLogs = gasLogs.map(function(g) { return g.id === editingGasId ? rec : g; });
     else gasLogs.unshift(rec);
-    saveStorageArray('uber_gas_logs_v4', gasLogs); addGas(); renderGas();
+    saveStorageArray('uber_gas_logs_v5', gasLogs); addGas(); renderGas();
     document.getElementById('gasStatus').textContent = 'Gas saved.';
   }
   function editSelectedGas() {
@@ -347,11 +505,14 @@
   function deleteSelectedGas() {
     if (!selectedGasId) return;
     gasLogs = gasLogs.filter(function(x) { return x.id !== selectedGasId; });
-    selectedGasId = null; saveStorageArray('uber_gas_logs_v4', gasLogs); renderGas();
+    selectedGasId = null; saveStorageArray('uber_gas_logs_v5', gasLogs); renderGas();
   }
   function renderGas() {
     var tb = document.getElementById('gasBody');
     document.getElementById('gasCount').textContent = String(gasLogs.length);
+    var gasCard = document.getElementById('gasRecordsCard');
+    var gasLabel = document.getElementById('gasRecordsToggleLabel');
+    gasLabel.textContent = (gasCard.classList.contains('hidden') ? 'Show Gas Records' : 'Hide Gas Records') + ' (' + gasLogs.length + ')';
     tb.innerHTML = '';
     for (var i = 0; i < gasLogs.length; i++) {
       var g = gasLogs[i], tr = document.createElement('tr');
@@ -361,11 +522,6 @@
       tr.innerHTML = '<td>' + g.gasKm + '</td><td>' + (g.date || '') + '</td><td>' + (g.liters || '-') + '</td><td>' + (g.rate ? '$' + g.rate : '-') + '</td><td><strong>$' + g.dollars + '</strong></td>';
       tb.appendChild(tr);
     }
-  }
-  function exportJsonBackup() {
-    var blob = new Blob([JSON.stringify({ jobs: jobs, gasLogs: gasLogs }, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = 'uber_tracker_backup.json'; a.click(); URL.revokeObjectURL(url);
   }
   setTodayDate('jobDate'); setTodayDate('gasDate'); renderJobs(); renderGas(); updatePreview();
 </script>
