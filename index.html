@@ -142,10 +142,7 @@
   <div class="status-msg" id="jobStatus"></div>
 
   <div class="auto-box">
-    <label>
-      <input type="checkbox" id="autoDownloadToggle" onchange="toggleAutoDownload()">
-      Auto-save copy to device on every Save/Edit/Delete
-    </label>
+    
     <button type="button" class="action btn-edit" style="width:100%;margin-top:8px;" onclick="linkAutoSaveFile()">Link Mobile File for Direct Auto-Save</button>
     <div class="status-msg" id="autoSaveStatus">Using browser offline storage.</div>
   </div>
@@ -223,11 +220,7 @@
   var selectedJobId = null, editingJobId = null, selectedGasId = null, editingGasId = null;
   var ampmState = { start: 'AM', stop: 'PM' };
   var autoFileHandle = null;
-  var autoDownloadEnabled = false;
-
-  try { autoDownloadEnabled = window.localStorage.getItem('uber_auto_dl_v5') === '1'; } catch (e) {}
-  document.getElementById('autoDownloadToggle').checked = autoDownloadEnabled;
-
+ 
   function loadStorageArray(key) {
     try {
       var raw = window.localStorage.getItem(key);
