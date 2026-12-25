@@ -148,6 +148,8 @@
   </div>
 
   <button type="button" class="action btn-print" onclick="window.print()">Print / Share as PDF</button>
+<button type="button" class="action btn-edit" style="width:100%;margin-top:8px;" onclick="document.getElementById('importJsonInput').click()">Import / Restore JSON</button>
+<input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" onchange="importRecordsJson(event)">
 </div>
 
 <div class="no-print">
@@ -530,6 +532,18 @@
   });
  }
  
+<script>
+  window.onerror = function(msg, line) {
+    var el = document.getElementById('jobStatus');
+    if (el) el.textContent = 'Script error (line ' + line + '): ' + msg;
+  };
+
+  var memoryStore = {};
+  var jobs = loadStorageArray('uber_jobs_v5');
+  var gasLogs = loadStorageArray('uber_gas_logs_v5');
+  var selectedJobId = null, editingJobId = null, selectedGasId = null, editingGasId = null;
+  var ampmState = { start: 'AM', stop: 'PM' };
+  var autoFileHandle = null;
 </script>
 </body>
 </html>
