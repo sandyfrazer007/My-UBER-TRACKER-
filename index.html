@@ -252,13 +252,36 @@
     if (cardId === 'gasLogCard') label.textContent = isHidden ? 'Show Gas Fill-Up Log' : 'Hide Gas Fill-Up Log';
     if (cardId === 'gasRecordsCard') label.textContent = (isHidden ? 'Show Gas Records' : 'Hide Gas Records') + ' (' + gasLogs.length + ')';
   }
-  function toggleAutoDownload() {
-    autoDownloadEnabled = document.getElementById('autoDownloadToggle').checked;
-    try { window.localStorage.setItem('uber_auto_dl_v5', autoDownloadEnabled ? '1' : '0'); } catch (e) {}
-    document.getElementById('autoSaveStatus').textContent = autoDownloadEnabled
-      ? 'Auto-download enabled on every save.'
-      : (autoFileHandle ? 'Direct auto-save linked to file.' : 'Using browser offline storage.');
+    async function linkAutoSaveFile() {
+    if (!window.showSaveFilePicker) {
+      document.getElementById('autoSaveStatus').textContent = 'Direct file link is not supported in this browser; records are saved in offline storage.';
+      return;
+    }
+    try {
+      autoFileHandle = await window.showSaveFilePicker({
+        suggestedName: 'uber_tracker_records.json',
+        types: [{ description: 'JSON Records', accept: { 'application/json': ['.json'] } }]
+      });
+      document.getElementById('autoSaveStatus').textContent = 'Linked: ' + autoFileHandle.name + ' (updates automatically).';
+      syncRecordsToMobileFile(true);
+    } catch (e) {
+      document.getElementById('autoSaveStatus').textContent = 'File linking cancelled.';
+    }
   }
+
+  async function syncRecordsToMobileFile(forceWrite) {
+    if (!autoFileHandle || !autoFileHandle.createWritable) return;
+    var payload = JSON.stringify({ updatedAt: new Date().toISOString(), jobs: jobs, gasLogs: gasLogs }, null, 2);
+    try {
+      var w = await autoFileHandle.createWritable();
+      await w.write(payload);
+      await w.close();
+      document.getElementById('autoSaveStatus').textContent = 'Auto-saved to ' + autoFileHandle.name + '.';
+    } catch (e) {
+      document.getElementById('autoSaveStatus').textContent = 'Could not overwrite linked file; check permissions.';
+    }
+  }
+
   async function linkAutoSaveFile() {
     if (!window.showSaveFilePicker) {
     async function linkAutoSaveFile() {
