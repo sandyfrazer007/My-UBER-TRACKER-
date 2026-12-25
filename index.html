@@ -525,25 +525,43 @@
       tb.appendChild(tr);
     }
   }
-  setTodayDate('jobDate'); setTodayDate('gasDate'); renderJobs(); renderGas(); updatePreview();
- if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
- }
- 
-<script>
-  window.onerror = function(msg, line) {
-    var el = document.getElementById('jobStatus');
-    if (el) el.textContent = 'Script error (line ' + line + '): ' + msg;
-  };
+    setTodayDate('jobDate');
+  setTodayDate('gasDate');
+  renderJobs();
+  renderGas();
+  updatePreview();
 
-  var memoryStore = {};
-  var jobs = loadStorageArray('uber_jobs_v5');
-  var gasLogs = loadStorageArray('uber_gas_logs_v5');
-  var selectedJobId = null, editingJobId = null, selectedGasId = null, editingGasId = null;
-  var ampmState = { start: 'AM', stop: 'PM' };
-  var autoFileHandle = null;
+  function importRecordsJson(event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        var data = JSON.parse(e.target.result);
+        var importedJobs = Array.isArray(data) ? data : (Array.isArray(data.jobs) ? data.jobs : []);
+        var importedGas = (!Array.isArray(data) && Array.isArray(data.gasLogs)) ? data.gasLogs : gasLogs;
+        jobs = importedJobs;
+        gasLogs = importedGas;
+        saveStorageArray('uber_jobs_v5', jobs);
+        saveStorageArray('uber_gas_logs_v5', gasLogs);
+        if (typeof renderJobs === 'function') renderJobs();
+        if (typeof renderGas === 'function') renderGas();
+        var st = document.getElementById('jobStatus');
+        if (st) st.textContent = 'Restored ' + jobs.length + ' job records from ' + file.name + '.';
+      } catch (err) {
+        var st = document.getElementById('jobStatus');
+        if (st) st.textContent = 'Could not read JSON file: ' + err.message;
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
