@@ -295,7 +295,7 @@
       document.getElementById('autoSaveStatus').textContent = 'Browser blocked auto-write; tap Link Mobile File or use Download JSON Backup.';
     }
   }
-  function exportRecordsJson() {
+ function exportRecordsJson() {
     var payload = JSON.stringify({ updatedAt: new Date().toISOString(), jobs: jobs, gasLogs: gasLogs }, null, 2);
     var blob = new Blob([payload], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
@@ -348,7 +348,7 @@
     };
     reader.readAsText(file);
   }
- function setAmpm(which, val) {
+  function setAmpm(which, val) {
     ampmState[which] = val;
     var btns = document.getElementById(which + 'Ampm').getElementsByTagName('button');
     for (var i = 0; i < btns.length; i++) btns[i].className = (btns[i].textContent === val) ? 'active' : '';
@@ -398,6 +398,74 @@
     document.getElementById('calcDollarsPerHr').textContent = '$' + dph.toFixed(2) + '/hr';
     document.getElementById('calcCentsPerKm').textContent = cpk.toFixed(1) + ' c/km';
     return { dist: dist, hrs: hrs, dph: dph, cpk: cpk, validStartTime: sMin !== null, validStopTime: eMin !== null };
+  }
+  function updateGasPreview() {
+    var km = parseFloat(document.getElementById('gasKm').value);
+    var liters = parseFloat(document.getElementById('gasLiters').value);
+    var dollars = parseFloat(document.getElementById('gasDollars').value);
+    var kplEl = document.getElementById('calcGasKmPerL');
+    var kpdEl = document.getElementById('calcGasKmPerDollar');
+    if (!kplEl || !kpdEl) return;
+
+    var prevKm = null;
+    for (var i = 0; i < gasLogs.length; i++) {
+      var gKm = parseFloat(gasLogs[i].gasKm);
+      if (!isNaN(gKm) && !isNaN(km) && gKm < km && (prevKm === null || gKm > prevKm)) {
+        prevKm = gKm;
+      }
+    }
+
+    if (prevKm === null || isNaN(km) || km <= prevKm) {
+      kplEl.textContent = '-';
+      kpdEl.textContent = '-';
+      return;
+    }
+    var dist = km - prevKm;
+    kplEl.textContent = (!isNaN(liters) && liters > 0) ? (dist / liters).toFixed(2) + ' km/L' : '-';
+    kpdEl.textContent = (!isNaN(dollars) && dollars > 0) ? (dist / dollars).toFixed(2) + ' km/$' : '-';
+  }
+  function renderGas() {
+    var tb = document.getElementById('gasBody');
+    document.getElementById('gasCount').textContent = String(gasLogs.length);
+    var gasCard = document.getElementById('gasRecordsCard');
+    var gasLabel = document.getElementById('gasRecordsToggleLabel');
+    gasLabel.textContent = (gasCard.classList.contains('hidden') ? 'Show Gas Records' : 'Hide Gas Records') + ' (' + gasLogs.length + ')';
+    tb.innerHTML = '';
+
+    var ordered = gasLogs.slice().sort(function(a, b) {
+      var kmA = parseFloat(a.gasKm), kmB = parseFloat(b.gasKm);
+      if (!isNaN(kmA) && !isNaN(kmB) && kmA !== kmB) return kmA - kmB;
+      return String(a.date || '').localeCompare(String(b.date || ''));
+    });
+
+    var metricsById = {};
+    for (var k = 0; k < ordered.length; k++) {
+      var cur = ordered[k];
+      var prev = k > 0 ? ordered[k - 1] : null;
+      var kmPerL = '-', kmPerDollar = '-';
+      if (prev) {
+        var dist = parseFloat(cur.gasKm) - parseFloat(prev.gasKm);
+        var liters = parseFloat(cur.liters);
+        var dollars = parseFloat(cur.dollars);
+        if (!isNaN(dist) && dist > 0) {
+          if (!isNaN(liters) && liters > 0) kmPerL = (dist / liters).toFixed(2);
+          if (!isNaN(dollars) && dollars > 0) kmPerDollar = (dist / dollars).toFixed(2);
+        }
+      }
+      metricsById[cur.id] = { kmPerL: kmPerL, kmPerDollar: kmPerDollar };
+    }
+
+    for (var i = 0; i < gasLogs.length; i++) {
+      var g = gasLogs[i], tr = document.createElement('tr');
+      var m = metricsById[g.id] || { kmPerL: '-', kmPerDollar: '-' };
+      if (g.id === selectedGasId) tr.className = 'selected';
+      tr.setAttribute('data-id', g.id);
+      tr.onclick = function() { selectedGasId = this.getAttribute('data-id'); renderGas(); };
+      tr.innerHTML = '<td>' + g.gasKm + '</td><td>' + (g.date || '') + '</td><td>' + (g.liters || '-') + '</td><td>' +
+        (g.rate ? '$' + g.rate : '-') + '</td><td><strong>$' + g.dollars + '</strong></td><td><strong>' +
+        m.kmPerL + '</strong></td><td><strong>' + m.kmPerDollar + '</strong></td>';
+      tb.appendChild(tr);
+    }
   }
   function clearJobInputs() {
     document.getElementById('jobDate').value = ''; setTodayDate('jobDate');
