@@ -322,10 +322,13 @@
         gasLogs = importedGas;
         selectedJobId = null;
         editingJobId = null;
+        selectedGasId = null;
+        editingGasId = null;
         saveStorageArray('uber_jobs_v5', jobs);
         saveStorageArray('uber_gas_logs_v5', gasLogs);
         renderJobs();
         renderGas();
+        if (typeof updateGasPreview === 'function') updateGasPreview();
         if (st) st.textContent = 'Restored ' + jobs.length + ' jobs, ' + gasLogs.length + ' gas logs from ' + file.name + '.';
       } catch (err) {
         if (st) st.textContent = 'Could not read JSON file: ' + err.message;
@@ -340,7 +343,7 @@
     };
     reader.readAsText(file);
   }
-  function setAmpm(which, val) {
+ function setAmpm(which, val) {
     ampmState[which] = val;
     var btns = document.getElementById(which + 'Ampm').getElementsByTagName('button');
     for (var i = 0; i < btns.length; i++) btns[i].className = (btns[i].textContent === val) ? 'active' : '';
