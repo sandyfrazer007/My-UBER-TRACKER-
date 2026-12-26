@@ -164,7 +164,11 @@
     <div class="req-row"><label for="gasRate">Rate per Liter ($)</label><input type="number" step="0.001" id="gasRate" oninput="autoCalcGasDollars()" onchange="autoCalcGasDollars()"></div>
   </div>
   <div class="req-row"><label for="gasDollars">Total Dollars ($)</label><input type="number" step="0.01" id="gasDollars"></div>
-  <div class="btns">
+  <div class="summary">
+    <div><span>Est. km / Liter</span><strong id="calcGasKmPerL">-</strong></div>
+    <div><span>Est. km / Dollar</span><strong id="calcGasKmPerDollar">-</strong></div>
+  </div>
+ <div class="btns">
     <button type="button" class="action btn-start" onclick="addGas()">Add Gas</button>
     <button type="button" class="action btn-save" onclick="saveGas()">Save Gas</button>
     <button type="button" class="action btn-edit" onclick="editSelectedGas()">Edit Gas</button>
