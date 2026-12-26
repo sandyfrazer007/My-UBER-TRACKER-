@@ -156,19 +156,34 @@
 <div class="card no-print hidden" id="gasLogCard">
   <div class="section-title">Gas Fill-Up Log</div>
   <div class="grid-2">
-    <div class="req-row"><label for="gasKm">Gas Filled at Kilometers</label><input type="number" step="0.1" id="gasKm"></div>
-    <div class="req-row"><label for="gasDate">Gas Fill Date</label><input type="date" id="gasDate"></div>
+    <div class="req-row">
+      <label for="gasKm">Gas Filled at Kilometers</label>
+      <input type="number" step="0.1" id="gasKm" oninput="updateGasPreview()" onchange="updateGasPreview()">
+    </div>
+    <div class="req-row">
+      <label for="gasDate">Gas Fill Date</label>
+      <input type="date" id="gasDate">
+    </div>
   </div>
   <div class="grid-2">
-    <div class="req-row"><label for="gasLiters">Liters</label><input type="number" step="0.01" id="gasLiters" oninput="autoCalcGasDollars()" onchange="autoCalcGasDollars()"></div>
-    <div class="req-row"><label for="gasRate">Rate per Liter ($)</label><input type="number" step="0.001" id="gasRate" oninput="autoCalcGasDollars()" onchange="autoCalcGasDollars()"></div>
+    <div class="req-row">
+      <label for="gasLiters">Liters</label>
+      <input type="number" step="0.01" id="gasLiters" oninput="autoCalcGasDollars();updateGasPreview()" onchange="autoCalcGasDollars();updateGasPreview()">
+    </div>
+    <div class="req-row">
+      <label for="gasRate">Rate per Liter ($)</label>
+      <input type="number" step="0.001" id="gasRate" oninput="autoCalcGasDollars();updateGasPreview()" onchange="autoCalcGasDollars();updateGasPreview()">
+    </div>
   </div>
-  <div class="req-row"><label for="gasDollars">Total Dollars ($)</label><input type="number" step="0.01" id="gasDollars"></div>
+  <div class="req-row">
+    <label for="gasDollars">Total Dollars ($)</label>
+    <input type="number" step="0.01" id="gasDollars" oninput="updateGasPreview()" onchange="updateGasPreview()">
+  </div>
   <div class="summary">
     <div><span>Est. km / Liter</span><strong id="calcGasKmPerL">-</strong></div>
     <div><span>Est. km / Dollar</span><strong id="calcGasKmPerDollar">-</strong></div>
   </div>
- <div class="btns">
+  <div class="btns">
     <button type="button" class="action btn-start" onclick="addGas()">Add Gas</button>
     <button type="button" class="action btn-save" onclick="saveGas()">Save Gas</button>
     <button type="button" class="action btn-edit" onclick="editSelectedGas()">Edit Gas</button>
@@ -295,7 +310,7 @@
       document.getElementById('autoSaveStatus').textContent = 'Browser blocked auto-write; tap Link Mobile File or use Download JSON Backup.';
     }
   }
- function exportRecordsJson() {
+  function exportRecordsJson() {
     var payload = JSON.stringify({ updatedAt: new Date().toISOString(), jobs: jobs, gasLogs: gasLogs }, null, 2);
     var blob = new Blob([payload], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
@@ -333,7 +348,7 @@
         saveStorageArray('uber_gas_logs_v5', gasLogs);
         renderJobs();
         renderGas();
-        if (typeof updateGasPreview === 'function') updateGasPreview();
+        updateGasPreview();
         if (st) st.textContent = 'Restored ' + jobs.length + ' jobs, ' + gasLogs.length + ' gas logs from ' + file.name + '.';
       } catch (err) {
         if (st) st.textContent = 'Could not read JSON file: ' + err.message;
@@ -409,6 +424,7 @@
 
     var prevKm = null;
     for (var i = 0; i < gasLogs.length; i++) {
+      if (editingGasId && gasLogs[i].id === editingGasId) continue;
       var gKm = parseFloat(gasLogs[i].gasKm);
       if (!isNaN(gKm) && !isNaN(km) && gKm < km && (prevKm === null || gKm > prevKm)) {
         prevKm = gKm;
@@ -423,49 +439,6 @@
     var dist = km - prevKm;
     kplEl.textContent = (!isNaN(liters) && liters > 0) ? (dist / liters).toFixed(2) + ' km/L' : '-';
     kpdEl.textContent = (!isNaN(dollars) && dollars > 0) ? (dist / dollars).toFixed(2) + ' km/$' : '-';
-  }
-  function renderGas() {
-    var tb = document.getElementById('gasBody');
-    document.getElementById('gasCount').textContent = String(gasLogs.length);
-    var gasCard = document.getElementById('gasRecordsCard');
-    var gasLabel = document.getElementById('gasRecordsToggleLabel');
-    gasLabel.textContent = (gasCard.classList.contains('hidden') ? 'Show Gas Records' : 'Hide Gas Records') + ' (' + gasLogs.length + ')';
-    tb.innerHTML = '';
-
-    var ordered = gasLogs.slice().sort(function(a, b) {
-      var kmA = parseFloat(a.gasKm), kmB = parseFloat(b.gasKm);
-      if (!isNaN(kmA) && !isNaN(kmB) && kmA !== kmB) return kmA - kmB;
-      return String(a.date || '').localeCompare(String(b.date || ''));
-    });
-
-    var metricsById = {};
-    for (var k = 0; k < ordered.length; k++) {
-      var cur = ordered[k];
-      var prev = k > 0 ? ordered[k - 1] : null;
-      var kmPerL = '-', kmPerDollar = '-';
-      if (prev) {
-        var dist = parseFloat(cur.gasKm) - parseFloat(prev.gasKm);
-        var liters = parseFloat(cur.liters);
-        var dollars = parseFloat(cur.dollars);
-        if (!isNaN(dist) && dist > 0) {
-          if (!isNaN(liters) && liters > 0) kmPerL = (dist / liters).toFixed(2);
-          if (!isNaN(dollars) && dollars > 0) kmPerDollar = (dist / dollars).toFixed(2);
-        }
-      }
-      metricsById[cur.id] = { kmPerL: kmPerL, kmPerDollar: kmPerDollar };
-    }
-
-    for (var i = 0; i < gasLogs.length; i++) {
-      var g = gasLogs[i], tr = document.createElement('tr');
-      var m = metricsById[g.id] || { kmPerL: '-', kmPerDollar: '-' };
-      if (g.id === selectedGasId) tr.className = 'selected';
-      tr.setAttribute('data-id', g.id);
-      tr.onclick = function() { selectedGasId = this.getAttribute('data-id'); renderGas(); };
-      tr.innerHTML = '<td>' + g.gasKm + '</td><td>' + (g.date || '') + '</td><td>' + (g.liters || '-') + '</td><td>' +
-        (g.rate ? '$' + g.rate : '-') + '</td><td><strong>$' + g.dollars + '</strong></td><td><strong>' +
-        m.kmPerL + '</strong></td><td><strong>' + m.kmPerDollar + '</strong></td>';
-      tb.appendChild(tr);
-    }
   }
   function clearJobInputs() {
     document.getElementById('jobDate').value = ''; setTodayDate('jobDate');
@@ -596,7 +569,7 @@
   function addGas() {
     document.getElementById('gasKm').value = ''; document.getElementById('gasDate').value = ''; setTodayDate('gasDate');
     document.getElementById('gasLiters').value = ''; document.getElementById('gasRate').value = ''; document.getElementById('gasDollars').value = '';
-    editingGasId = null; selectedGasId = null; renderGas();
+    editingGasId = null; selectedGasId = null; updateGasPreview(); renderGas();
   }
   function saveGas() {
     autoCalcGasDollars();
@@ -616,11 +589,12 @@
     editingGasId = g.id;
     document.getElementById('gasKm').value = g.gasKm; document.getElementById('gasDate').value = g.date;
     document.getElementById('gasLiters').value = g.liters; document.getElementById('gasRate').value = g.rate; document.getElementById('gasDollars').value = g.dollars;
+    updateGasPreview();
   }
   function deleteSelectedGas() {
     if (!selectedGasId) return;
     gasLogs = gasLogs.filter(function(x) { return x.id !== selectedGasId; });
-    selectedGasId = null; saveStorageArray('uber_gas_logs_v5', gasLogs); renderGas();
+    selectedGasId = null; saveStorageArray('uber_gas_logs_v5', gasLogs); updateGasPreview(); renderGas();
   }
   function renderGas() {
     var tb = document.getElementById('gasBody');
@@ -629,16 +603,43 @@
     var gasLabel = document.getElementById('gasRecordsToggleLabel');
     gasLabel.textContent = (gasCard.classList.contains('hidden') ? 'Show Gas Records' : 'Hide Gas Records') + ' (' + gasLogs.length + ')';
     tb.innerHTML = '';
+
+    var ordered = gasLogs.slice().sort(function(a, b) {
+      var kmA = parseFloat(a.gasKm), kmB = parseFloat(b.gasKm);
+      if (!isNaN(kmA) && !isNaN(kmB) && kmA !== kmB) return kmA - kmB;
+      return String(a.date || '').localeCompare(String(b.date || ''));
+    });
+
+    var metricsById = {};
+    for (var k = 0; k < ordered.length; k++) {
+      var cur = ordered[k];
+      var prev = k > 0 ? ordered[k - 1] : null;
+      var kmPerL = '-', kmPerDollar = '-';
+      if (prev) {
+        var dist = parseFloat(cur.gasKm) - parseFloat(prev.gasKm);
+        var liters = parseFloat(cur.liters);
+        var dollars = parseFloat(cur.dollars);
+        if (!isNaN(dist) && dist > 0) {
+          if (!isNaN(liters) && liters > 0) kmPerL = (dist / liters).toFixed(2);
+          if (!isNaN(dollars) && dollars > 0) kmPerDollar = (dist / dollars).toFixed(2);
+        }
+      }
+      metricsById[cur.id] = { kmPerL: kmPerL, kmPerDollar: kmPerDollar };
+    }
+
     for (var i = 0; i < gasLogs.length; i++) {
       var g = gasLogs[i], tr = document.createElement('tr');
+      var m = metricsById[g.id] || { kmPerL: '-', kmPerDollar: '-' };
       if (g.id === selectedGasId) tr.className = 'selected';
       tr.setAttribute('data-id', g.id);
       tr.onclick = function() { selectedGasId = this.getAttribute('data-id'); renderGas(); };
-      tr.innerHTML = '<td>' + g.gasKm + '</td><td>' + (g.date || '') + '</td><td>' + (g.liters || '-') + '</td><td>' + (g.rate ? '$' + g.rate : '-') + '</td><td><strong>$' + g.dollars + '</strong></td>';
+      tr.innerHTML = '<td>' + g.gasKm + '</td><td>' + (g.date || '') + '</td><td>' + (g.liters || '-') + '</td><td>' +
+        (g.rate ? '$' + g.rate : '-') + '</td><td><strong>$' + g.dollars + '</strong></td><td><strong>' +
+        m.kmPerL + '</strong></td><td><strong>' + m.kmPerDollar + '</strong></td>';
       tb.appendChild(tr);
     }
   }
-  setTodayDate('jobDate'); setTodayDate('gasDate'); renderJobs(); renderGas(); updatePreview();
+  setTodayDate('jobDate'); setTodayDate('gasDate'); renderJobs(); renderGas(); updatePreview(); updateGasPreview();
 </script>
 </body>
 </html>
